@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>웹 앱 과제 제출</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { text-align: center; color: #333; margin-bottom: 20px; }
+        input, textarea, button { width: 100%; margin-bottom: 15px; padding: 12px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+        button { background-color: #4CAF50; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #45a049; }
+        #message { text-align: center; font-weight: bold; color: blue; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📝 오늘의 과제 제출</h2>
+    
+    <form id="submitForm">
+        <input type="text" name="studentId" placeholder="학번 (예: 10101)" required>
+        <input type="text" name="name" placeholder="이름 (예: 홍길동)" required>
+        <textarea name="answer" rows="5" placeholder="과제 내용이나 의견을 적어주세요." required></textarea>
+        
+        <button type="submit">제출하기</button>
+    </form>
+    
+    <p id="message"></p>
+</div>
+
+<script>
+    // ★ 주의: 아래 URL을 Step 2에서 복사한 본인의 '웹 앱 URL'로 반드시 변경하세요!
+    const scriptURL = 'https://script.google.com/macros/s/AKfycby8KGNHUh1mS-cLYTRP5IWGNOEzLXVRIircHoVC3rzzwTHi3aVHL2sYsp3qytHYkVIn/exec';
+    
+    const form = document.getElementById('submitForm');
+    const message = document.getElementById('message');
+
+    form.addEventListener('submit', e => {
+        e.preventDefault(); // 페이지가 새로고침 되는 것을 막습니다.
+        message.innerText = "데이터를 전송 중입니다... ⏳";
+        message.style.color = "orange";
+
+        // 입력된 데이터를 Google Apps Script로 전송합니다.
+        fetch(scriptURL, { method: 'POST', body: new FormData(form) })
+            .then(response => {
+                message.innerText = "✅ 과제가 성공적으로 제출되었습니다!";
+                message.style.color = "green";
+                form.reset(); // 폼을 초기화합니다.
+            })
+            .catch(error => {
+                message.innerText = "❌ 오류가 발생했습니다. 다시 시도해주세요.";
+                message.style.color = "red";
+                console.error('Error!', error.message);
+            });
+    });
+</script>
+
+</body>
+</html>
