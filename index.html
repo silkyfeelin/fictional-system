@@ -5,27 +5,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>웹 앱 과제 제출</title>
     <style>
-        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .container { background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-        h2 { text-align: center; color: #333; margin-bottom: 20px; }
-        input, textarea, button { width: 100%; margin-bottom: 15px; padding: 12px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
-        button { background-color: #4CAF50; color: white; border: none; cursor: pointer; font-weight: bold; }
-        button:hover { background-color: #45a049; }
-        #message { text-align: center; font-weight: bold; color: blue; }
-    </style>
-</head>
-<body>
+    .choice-container { display: flex; gap: 10px; margin-bottom: 20px; }
+    .choice-btn { 
+        flex: 1; padding: 20px; font-size: 24px; 
+        background-color: #f0f0f0; border: 2px solid #ddd; 
+        border-radius: 10px; cursor: pointer; transition: 0.2s;
+    }
+    .choice-btn:hover { background-color: #e0e0e0; }
+    /* 선택되었을 때의 디자인 */
+    .choice-btn.selected { background-color: #e6f7ff; border-color: #1890ff; font-weight: bold; }
+</style>
 
-<div class="container">
-    <h2>📝 오늘의 과제 제출</h2>
+<form id="submitForm">
+    <input type="text" name="name" placeholder="이름 (예: 홍길동)" required>
     
-    <form id="submitForm">
-        <input type="text" name="studentId" placeholder="학번 (예: 10101)" required>
-        <input type="text" name="name" placeholder="이름 (예: 홍길동)" required>
-        <textarea name="answer" rows="5" placeholder="과제 내용이나 의견을 적어주세요." required></textarea>
+    <input type="hidden" name="answer" id="hiddenAnswer" required>
+
+    <p>오늘 기분이 어때요?</p>
+    <div class="choice-container">
+        <button type="button" class="choice-btn" data-value="최고예요">😄 최고예요</button>
+        <button type="button" class="choice-btn" data-value="보통이에요">😐 보통이에요</button>
+        <button type="button" class="choice-btn" data-value="피곤해요">🥱 피곤해요</button>
+    </div>
+    
+    <button type="submit" id="submitBtn">제출하기</button>
+</form>
+
+<script>
+    const choiceButtons = document.querySelectorAll('.choice-btn');
+    const hiddenAnswer = document.getElementById('hiddenAnswer');
+
+    // 각 기분 버튼을 클릭했을 때 일어나는 일
+    choiceButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // 1. 모든 버튼의 '선택됨' 색상을 원래대로 되돌림
+            choiceButtons.forEach(btn => btn.classList.remove('selected'));
+            
+            // 2. 방금 클릭한 버튼만 색상을 칠함
+            this.classList.add('selected');
+            
+            // 3. ★ 클릭한 버튼의 data-value 값(예: "최고예요")을 숨겨진 칸에 몰래 넣음
+            hiddenAnswer.value = this.getAttribute('data-value');
+        });
+    });
+
+    // 폼 제출 부분 (이전과 동일하게 유지하되, 숨겨진 칸이 비어있는지 확인 추가)
+    const form = document.getElementById('submitForm');
+    form.addEventListener('submit', e => {
+        e.preventDefault(); 
         
-        <button type="submit">제출하기</button>
-    </form>
+        // 버튼을 클릭하지 않아서 숨겨진 칸이 비어있다면 경고!
+        if(hiddenAnswer.value === "") {
+            alert("기분 버튼을 하나 클릭해 주세요!");
+            return;
+        }
+
+        // 이후 fetch() 를 이용한 전송 코드는 이전과 동일합니다.
+        // ...
+    });
+</script>
     
     <p id="message"></p>
 </div>
